@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 API_KEY = os.getenv('API_KEY')
+API_KEY_1 = os.getenv('API_KEY_1')
 
 def load_financial_data(settings_file="user_settings.json"):
     """
@@ -56,18 +57,13 @@ def load_financial_data(settings_file="user_settings.json"):
         print("\nКотировки акций:")
         for stock_symbol in stocks_to_display:
             try:
-                url = f"https://api.apilayer.com/exchangerates_data/latest?base={stock_symbol}"
-                # Добавляем API ключ в заголовок запроса, как требует документация API.
-                headers = {
-                    "apikey": API_KEY
-                }
+                url = f"https://financialmodelingprep.com/stable/profile?symbol={stock_symbol}&apikey={API_KEY_1}"
 
-                response = requests.get(url, headers=headers)
+                response = requests.get(url)
                 response.raise_for_status()  # Проверка на ошибки HTTP (4xx, 5xx)
                 data = response.json()
-                rate = data.get("rates")
-                rat = rate.get("RUB")
-                print(f"{currency_code} = {rat}руб.")
+                rate = data[0]['price']
+                print(f"{stock_symbol} = {rate}USD.")
             except requests.exceptions.RequestException as e:
                 print(f"Ошибка сети при получении данных по {stock_symbol}: {e}")
             except json.JSONDecodeError:
