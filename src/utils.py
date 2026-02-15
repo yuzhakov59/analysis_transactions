@@ -2,6 +2,8 @@ import re
 import pandas as pd
 import datetime
 
+from sqlalchemy import false
+
 
 def get_time_day():
   """
@@ -109,7 +111,7 @@ def top_5(data_filtr):
         # добавляем в словарь с текущей суммой.
         sums_by_card[data_oper] = operation_sum
 
-    sorted_items = sorted(sums_by_card.items(), key=lambda x: x[1], reverse=True)
+    sorted_items = sorted(sums_by_card.items(), key=lambda x: x[1], reverse=False)
 
     print("Топ-5 транзакций по сумме:")
     for i in range(min(5, len(sorted_items))):

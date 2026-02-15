@@ -1,8 +1,9 @@
-from src.utils import excel_to_python, find_dictionaries_in_date_range, info_card, top_5
+from src.utils import excel_to_python, find_dictionaries_in_date_range, info_card, top_5, get_time_day
 from src.reports import load_financial_data
 
 
 def main():
+    print(get_time_day())
     input_data = input("Введите дату в таком формате YYYY-MM-DD HH:MM:SS ")
     start_data = input_data[:8] + "01 " + input_data[11:]
     end_data = input_data
@@ -12,8 +13,8 @@ def main():
 
     data_filtr = find_dictionaries_in_date_range(data_frame, start_data, end_data)
     information_card = info_card(data_filtr)
-    t_5 = top_5(data_filtr)
-    currency_action = load_financial_data()
+    top_5(data_filtr)
+    load_financial_data()
 
 
     return information_card
