@@ -1,72 +1,87 @@
-import os
-import json
-import requests
-from dotenv import load_dotenv
+import re
+from datetime import datetime, timedelta
+import datetime
 
 
-load_dotenv()
-
-API_KEY = os.getenv('API_KEY')
-API_KEY_1 = os.getenv('API_KEY_1')
-
-def load_financial_data(settings_file="user_settings.json"):
+def report_decorator(filename=None):
     """
-    Загружает настройки пользователя из JSON-файла, получает актуальные
-    данные по валютам и акциям, и отображает их.
+    Декоратор для функций-отчетов, который записывает результат в файл.
+    """
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            result = func(*args, **kwargs)
+
+            # Определяем имя файла
+            if filename is None:
+                default_filename = f"{func.__name__}.txt"
+                save_path = default_filename
+            else:
+                save_path = filename + ".txt" # Добавляем расширение .txt
+
+            # Записываем результат в файл
+            try:
+                with open(save_path, "w", encoding="utf-8") as f:
+                    f.write(str(result))
+                print(f"Отчет успешно сохранен в файл: {save_path}")
+            except IOError as e:
+                print(f"Ошибка при записи в файл {save_path}: {e}")
+
+            return result
+        return wrapper
+    return decorator
+
+
+@report_decorator()
+def expenses_category(data_frame, category_name, entering_date_str=None):
+    """
+    Фильтрует транзакции по категории в пределах 90 дней до указанной даты.
     """
     try:
-        with open(settings_file, 'r', encoding='utf-8') as f:
-            user_settings = json.load(f)
-    except FileNotFoundError:
-        print(f"Ошибка: Файл настроек '{settings_file}' не найден.")
-        return
-    except json.JSONDecodeError:
-        print(f"Ошибка: Файл настроек '{settings_file}' имеет некорректный JSON-формат.")
-        return
+        # Определение конечной даты
+        if entering_date_str:
+            end_dt = datetime.strptime(entering_date_str, '%Y-%m-%d %H:%M:%S')
+        else:
+            # Если дата не указана, берем текущую
+            end_dt = datetime.now()
+        # Вычисление начальной даты (90 дней назад)
+        start_dt = end_dt - timedelta(days=90)
+        print(start_dt)
+        print(end_dt)
 
-    # Получение настроек для валют и акций
-    currencies_to_display = user_settings.get("user_currencies", [])
-    stocks_to_display = user_settings.get("user_stocks", [])
+        filtered_df = data_frame[
+            (data_frame['Дата операции'] >= start_dt) &
+            (data_frame['Дата операции'] <= end_dt)
+        ]
 
-    # Обработка валют
-    if currencies_to_display:
-        print("\nКурсы валют:")
-        for currency_code in currencies_to_display:
-            try:
-                url = f"https://api.apilayer.com/exchangerates_data/latest?base={currency_code}"
-                # Добавляем API ключ в заголовок запроса, как требует документация API.
-                headers = {
-                    "apikey": API_KEY
-                }
+        # Преобразование отфильтрованного DataFrame в список словарей
+        result_list = filtered_df.to_dict(orient='records')
+        print(result_list)
 
-                response = requests.get(url, headers=headers)
-                response.raise_for_status()  # Проверка на ошибки HTTP (4xx, 5xx)
-                data = response.json()
-                rate = data.get("rates")
-                rat = rate.get("RUB")
-                print(f"{currency_code} = {rat}руб.")
-            except requests.exceptions.RequestException as e:
-                print(f"Ошибка сети при получении данных по {currency_code}: {e}")
-            except json.JSONDecodeError:
-                print(f"Ошибка декодирования JSON при получении данных по {currency_code}.")
-            except Exception as e:
-                print(f"Непредвиденная ошибка при получении данных по {currency_code}: {e}")
+    except KeyError as e:
+        print(f"Ошибка: В DataFrame отсутствует ожидаемый столбец '{e}'.")
+        return []
+    except ValueError:
+        print("Ошибка: Некорректный формат даты для entering_date_str. Пожалуйста, используйте 'YYYY-MM-DD HH:MM:SS'.")
+        return []
+    except Exception as e:
+        print(f"Произошла непредвиденная ошибка при фильтрации по дате: {e}")
+        return []
 
-    # Обработка акций
-    if stocks_to_display:
-        print("\nКотировки акций:")
-        for stock_symbol in stocks_to_display:
-            try:
-                url = f"https://financialmodelingprep.com/stable/profile?symbol={stock_symbol}&apikey={API_KEY_1}"
+    results = []
 
-                response = requests.get(url)
-                response.raise_for_status()  # Проверка на ошибки HTTP (4xx, 5xx)
-                data = response.json()
-                rate = data[0]['price']
-                print(f"{stock_symbol} = {rate}USD.")
-            except requests.exceptions.RequestException as e:
-                print(f"Ошибка сети при получении данных по {stock_symbol}: {e}")
-            except json.JSONDecodeError:
-                print(f"Ошибка декодирования JSON при получении данных по {stock_symbol}.")
-            except Exception as e:
-                print(f"Непредвиденная ошибка при получении данных по {stock_symbol}: {e}")
+    search_term = category_name.lower()
+
+    for transaction in result_list:
+        print(transaction)
+        # Получение значения категории, безопасная обработка отсутствующих ключей
+        category = str(transaction.get('Категория', '')).lower()
+
+        pattern = r'\b' + re.escape(search_term) + r'\b'
+
+        if re.search(pattern, category):
+            # Добавление копии транзакции, чтобы избежать изменений в исходном DataFrame
+            results.append(transaction.copy())
+
+    print(results)
+
+    return results

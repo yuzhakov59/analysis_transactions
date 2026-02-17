@@ -1,5 +1,7 @@
 from src.utils import excel_to_python, find_dictionaries_in_date_range, info_card, top_5, get_time_day
-from src.reports import load_financial_data
+from src.views import load_financial_data
+from src.services import process_bank_search
+from src.reports import expenses_category
 
 
 def main():
@@ -16,10 +18,17 @@ def main():
     top_5(data_filtr)
     load_financial_data()
 
+    request_from_user = input("Введите строку для поиска в описании или категории ")
+    process_bank_search(data_filtr, request_from_user)
+
+    entering_date = input("траты по заданной категории за последние три месяца. Введите дату: YYYY-MM-DD HH:MM:SS ")
+    category_name = input("Введите название категории для поиска ")
+    expenses_category(data_frame, category_name, entering_date)
+
 
     return information_card
 
 
 if __name__ == "__main__":main()
 
-#      2021-12-03 20:20:21
+#      2021-12-30 20:20:21
