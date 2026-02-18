@@ -17,11 +17,10 @@ def process_bank_search(data_filtr: list[dict], request_from_user: str) -> list[
         # Объединяем поля для поиска
         text_to_search = f"{category} {description}".strip()
 
-        # Поиск точного слова с помощью regex (границы слов \b)
         # re.escape() экранирует спецсимволы в запросе
         pattern = r'\b' + re.escape(search_term) + r'\b'
 
         if re.search(pattern, text_to_search):  # Если найдено совпадение
             results.append(transaction.copy())  # Добавляем копию словаря
 
-    return results  # Возвращаем отфильтрованный список
+    return results

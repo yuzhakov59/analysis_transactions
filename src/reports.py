@@ -1,6 +1,5 @@
 import re
 from datetime import datetime, timedelta
-import datetime
 
 
 def report_decorator(filename=None):
@@ -16,7 +15,7 @@ def report_decorator(filename=None):
                 default_filename = f"{func.__name__}.txt"
                 save_path = default_filename
             else:
-                save_path = filename + ".txt" # Добавляем расширение .txt
+                save_path = filename + ".txt"
 
             # Записываем результат в файл
             try:
@@ -45,23 +44,16 @@ def expenses_category(data_frame, category_name, entering_date_str=None):
             end_dt = datetime.now()
         # Вычисление начальной даты (90 дней назад)
         start_dt = end_dt - timedelta(days=90)
-        print(start_dt)
-        print(end_dt)
 
-        filtered_df = data_frame[
-            (data_frame['Дата операции'] >= start_dt) &
-            (data_frame['Дата операции'] <= end_dt)
-        ]
-
+        filtered_df = data_frame[(data_frame['Дата операции'] >= start_dt) & (data_frame['Дата операции'] <= end_dt)]
         # Преобразование отфильтрованного DataFrame в список словарей
         result_list = filtered_df.to_dict(orient='records')
-        print(result_list)
 
     except KeyError as e:
         print(f"Ошибка: В DataFrame отсутствует ожидаемый столбец '{e}'.")
         return []
     except ValueError:
-        print("Ошибка: Некорректный формат даты для entering_date_str. Пожалуйста, используйте 'YYYY-MM-DD HH:MM:SS'.")
+        print("Ошибка: Некорректный формат даты для entering_date_str. Используйте 'YYYY-MM-DD HH:MM:SS'.")
         return []
     except Exception as e:
         print(f"Произошла непредвиденная ошибка при фильтрации по дате: {e}")

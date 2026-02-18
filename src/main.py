@@ -29,20 +29,17 @@ def main():
     answer["top_transactions"] = top_5(data_filtr)
     answer["currency_rates"] = currencies_display()
     answer["stock_prices"] = stocks_display()
+    json_answer = json.dumps(answer, ensure_ascii=False)
 
     request_from_user = input("Введите строку для поиска в описании или категории ")
-    process_bank_search(data_filtr, request_from_user)
+    json_request_from_user = json.dumps(process_bank_search(data_filtr, request_from_user), ensure_ascii=False)
 
     entering_date = input("траты по заданной категории за последние три месяца. Введите дату: YYYY-MM-DD HH:MM:SS ")
     category_name = input("Введите название категории для поиска ")
-    expenses_category(data_frame, category_name, entering_date)
+    json_category = json.dumps(expenses_category(data_frame, category_name, entering_date), ensure_ascii=False)
 
-    json_answer = json.dumps(answer, ensure_ascii=False)
-
-
-    return json_answer
+    return json_answer, json_request_from_user, json_category
 
 
-if __name__ == "__main__":main()
-
-#      2021-12-30 20:20:21
+if __name__ == "__main__":
+    main()

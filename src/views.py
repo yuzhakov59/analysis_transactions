@@ -10,6 +10,7 @@ load_dotenv()
 API_KEY = os.getenv('API_KEY')
 API_KEY_1 = os.getenv('API_KEY_1')
 
+
 def load_financial_data(settings_file="user_settings.json"):
     """
     Загружает настройки пользователя из JSON-файла, получает актуальные
@@ -26,9 +27,10 @@ def load_financial_data(settings_file="user_settings.json"):
         return
     return user_settings
 
-    # Получение настроек для валют и акций
+
 currencies_to_display = load_financial_data().get("user_currencies", [])
 stocks_to_display = load_financial_data().get("user_stocks", [])
+
 
 def currencies_display():
     print("\nКурсы валют:")
@@ -56,6 +58,7 @@ def currencies_display():
             print(f"Непредвиденная ошибка при получении данных по {currency_code}: {e}")
 
     return result
+
 
 def stocks_display():
     print("\nКотировки акций:")
