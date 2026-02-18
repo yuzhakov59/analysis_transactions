@@ -83,14 +83,16 @@ def info_card(data_filtr):
         # Проверяем, есть ли уже этот номер карты в нашем словаре.
         if card_number in sums_by_card:
             # Если есть, добавляем текущую сумму к уже накопленной.
-            sums_by_card[card_number] += operation_sum
+            sums_by_card[card_number] += round(operation_sum, 2)
         else:
             # Если карты еще нет, добавляем ее в словарь с текущей суммой.
-            sums_by_card[card_number] = operation_sum
+            sums_by_card[card_number] = round(operation_sum, 2)
 
     for card, total_sum in sums_by_card.items():
         cashback = abs(total_sum/100)
-        print(f"Номер карты: {card}, Общая сумма операций: {total_sum}, Кешбэк: {cashback}")
+        print(f"Номер карты: {card}, Общая сумма операций: {total_sum}, Кешбэк: {round(cashback, 2)}")
+
+    return sums_by_card
 
 
 def top_5(data_filtr):
@@ -109,7 +111,11 @@ def top_5(data_filtr):
         sums_by_card[data_oper] = operation_sum
 
     sorted_items = sorted(sums_by_card.items(), key=lambda x: x[1], reverse=False)
+    sorted_items_5 = {}
 
     print("Топ-5 транзакций по сумме:")
     for i in range(min(5, len(sorted_items))):
+        sorted_items_5.update({sorted_items[i][0]: sorted_items[i][1]})
         print(f"Дата: {sorted_items[i][0]}, Сумма: {sorted_items[i][1]}")
+
+    return sorted_items_5
